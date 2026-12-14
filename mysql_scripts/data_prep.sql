@@ -19,7 +19,7 @@ select * from prices_cleaned limit 5;
 -- Q1 - Data Creation
 -- --------------------------------------------
 
-create view growth_comparison as(
+create or replace view growth_comparison as(
     with dates as (
     select company,
            min(date) as first_date,
@@ -40,12 +40,12 @@ create view growth_comparison as(
     select t.company,
         t.first_date as start_dt,
         t.date_after_1y as end_dt,
-        f.open as stk_open,
+        f.close as stk_start_close,
         n.close as stk_close,
-        round((n.close - f.open) / f.open * 100, 2) as stk_pct,
-        nf.open as nf_open,
+        round((n.close - f.close) / f.close * 100, 2) as stk_pct,
+        nf.close as nf_start_close,
         nl.close as nf_close,
-        round((nl.close - nf.open) / nf.open * 100, 2) as nf_pct
+        round((nl.close - nf.close) / nf.close * 100, 2) as nf_pct
     from target t
     join prices_cleaned f
     on f.company = t.company and f.date = t.first_date
